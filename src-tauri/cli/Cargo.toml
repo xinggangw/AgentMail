@@ -1,0 +1,15 @@
+[package]
+name = "agentmail-cli"
+version = "0.3.5"
+description = "AgentMail 邮件库命令行工具"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "agentmail"
+path = "src/main.rs"
+
+[dependencies]
+agentmail = { path = ".." }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

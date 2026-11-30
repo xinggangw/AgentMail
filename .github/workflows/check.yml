@@ -1,0 +1,45 @@
+name: AgentMail checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust tests
+        run: cargo test --locked --workspace --manifest-path src-tauri/Cargo.toml
+      - name: Install UI test dependencies
+        run: npm ci --prefix tools/uitest
+      - name: Install Chrome
+        run: npx --prefix tools/uitest playwright install chrome
+      - name: UI regression tests
+        shell: bash
+        run: |
+          set -e
+          for suite in sanitize plainbody csp loading experience reader keys ui window reliability; do
+            node "tools/uitest/$suite.test.mjs"
+          done
+      - name: Check the landing page
+        run: |
+          node tools/uitest/verify-landing.mjs
+          node tools/uitest/demo.test.mjs
+      - name: Build the native WebView smoke test
+        run: cargo build --locked --manifest-path src-tauri/Cargo.toml --bin agentmail-app --features native-smoke
+      - name: Launch in WKWebView
+        if: runner.os == 'macOS'
+        run: node tools/uitest/native-smoke.mjs
+      - name: Launch in WebView2
+        if: runner.os == 'Windows'
+        run: node tools/uitest/native-smoke.mjs

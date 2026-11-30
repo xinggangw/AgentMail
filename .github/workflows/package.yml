@@ -1,0 +1,45 @@
+name: Package release candidates
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundle: dmg
+            platform: macos-arm64
+          - os: windows-latest
+            bundle: nsis
+            platform: windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: cargo test --locked --workspace --manifest-path src-tauri/Cargo.toml
+      - name: Build desktop package
+        run: npm run tauri -- build --ci --bundles ${{ matrix.bundle }} -- --locked
+      - name: Build CLI
+        run: cargo build --locked --release --manifest-path src-tauri/Cargo.toml -p agentmail-cli
+      - name: Collect candidate packages and checksums
+        run: node tools/stage-release.mjs "${{ runner.temp }}/agentmail-candidate" "${{ matrix.platform }}"
+      - name: Install and launch the Windows candidate
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tools/uitest/windows-install-smoke.ps1 -StagingPath "${{ runner.temp }}/agentmail-candidate"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agentmail-candidate-${{ matrix.platform }}
+          path: ${{ runner.temp }}/agentmail-candidate/
+          if-no-files-found: error
+          retention-days: 14

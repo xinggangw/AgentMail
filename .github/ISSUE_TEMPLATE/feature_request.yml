@@ -1,0 +1,16 @@
+name: Feature request / 功能建议
+description: Describe a workflow you want to improve.
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to do? / 你想完成什么操作？
+      description: Describe when you run into this and how you handle it today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like? / 期望结果
+    validations:
+      required: true

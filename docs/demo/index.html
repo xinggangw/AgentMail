@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>示例邮箱 · AgentMail</title>
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../landing.css">
+  <link rel="stylesheet" href="demo.css">
+  <script src="fixture.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header class="demo-top">
+    <a class="brand" href="../"><img src="../icon.png" alt="" width="32" height="32">AgentMail</a>
+    <label class="search"><span>搜索示例邮件</span><input id="query" type="search" placeholder="试试搜索「春季项目」" autocomplete="off"></label>
+    <button id="reset" type="button">重置示例</button>
+  </header>
+  <main class="demo-layout">
+    <aside class="sidebar">
+      <div class="demo-label"><strong>示例邮箱</strong><p>无需登录。此处的批准仅为演示。</p></div>
+      <nav aria-label="示例文件夹">
+        <button type="button" data-folder="inbox" aria-current="true">收件箱 <span id="inboxCount"></span></button>
+        <button type="button" data-folder="approval">待审批 <span id="approvalCount"></span></button>
+        <button type="button" data-folder="approved">已模拟批准 <span id="approvedCount"></span></button>
+      </nav>
+      <button type="button" class="button" id="createDraft">用示例生成跟进草稿</button>
+    </aside>
+    <section class="messages" aria-label="邮件列表">
+      <h1 id="listTitle">收件箱</h1>
+      <div id="rows"></div>
+    </section>
+    <section class="reading" aria-label="正文">
+      <article id="message" hidden>
+        <h2 id="subject"></h2>
+        <div class="envelope"><span id="from"></span><span id="date"></span></div>
+        <div class="page" id="body"></div>
+        <section id="review" hidden>
+          <h3>核对草稿</h3>
+          <dl>
+            <dt>附件</dt><dd id="attachment"></dd>
+            <dt>原信</dt><dd><button class="text-button" type="button" id="source"></button></dd>
+          </dl>
+          <button class="button primary" id="approve" type="button">模拟批准</button>
+        </section>
+      </article>
+      <p id="empty">选择一封示例邮件。</p>
+    </section>
+  </main>
+  <p class="demo-status" id="status" role="status"></p>
+</body>
+</html>

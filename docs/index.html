@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AgentMail 是一款 macOS 和 Windows 邮件客户端。离线读信、搜索，用 CLI 读取本机邮件，批准助手写的草稿后再发送。">
+  <meta property="og:title" content="AgentMail · 邮件留在你的电脑上">
+  <meta property="og:description" content="一款给人和本地 AI 助手共同使用的桌面邮件客户端。">
+  <meta property="og:image" content="https://xwcv.github.io/AgentMail/screenshots/zh/04-reader.png">
+  <title>AgentMail · 邮件留在你的电脑上</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+  <nav class="nav wrap" aria-label="主导航">
+    <a class="brand" href="./"><img src="icon.png" alt="" width="32" height="32">AgentMail</a>
+    <div class="nav-links">
+      <a href="#install">安装</a>
+      <a href="https://github.com/xwcv/AgentMail">GitHub</a>
+      <a href="https://github.com/xwcv/AgentMail/blob/main/README.en.md" lang="en">English</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero wrap">
+      <div class="hero-copy">
+        <h1>邮件留在<br class="desktop-break">你的电脑上</h1>
+        <p>一款给人和本地 AI 助手共同使用的桌面邮件客户端。离线读信和搜索，助手可以提交草稿，发送由你确认。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="demo/index.html">试用示例邮箱</a>
+          <a class="button" href="https://github.com/xwcv/AgentMail/releases/latest">下载安装</a>
+          <a class="button" href="https://github.com/xwcv/AgentMail">查看源码</a>
+        </div>
+        <p class="platforms">macOS Apple Silicon · Windows x64 · MIT</p>
+      </div>
+      <figure class="hero-preview">
+        <img src="screenshots/zh/04-reader.png" alt="AgentMail 的邮件列表和正文阅读区" width="1280" height="800" fetchpriority="high">
+        <figcaption>AgentMail 收件箱，使用示例邮件</figcaption>
+      </figure>
+    </header>
+
+    <section class="features wrap" aria-label="核心功能">
+      <article>
+        <h2>断网也能写，稍后再发</h2>
+        <p>打开已缓存邮件、搜索正文，或继续编辑带格式和附件的本机草稿。同步进度和失败详情在应用底部随时可见。</p>
+      </article>
+      <article>
+        <h2>邮件就是本机文件</h2>
+        <p>每封邮件有一份纯文本文件。终端和脚本可用 CLI 搜索、读取并消费事件流。</p>
+      </article>
+      <article>
+        <h2>助手拟稿，你确认发送</h2>
+        <p>助手提交草稿后，AgentMail 会显示收件人、正文和附件供你核对。批准时再次校验内容。</p>
+      </article>
+    </section>
+
+    <section class="workflow wrap">
+      <div class="workflow-copy">
+        <h2>用终端找一封邮件</h2>
+        <p>查询和提交草稿都在本机完成。桌面应用负责与邮箱服务器同步。</p>
+        <pre><code>agentmail list --unread --limit 10 --json
+agentmail search "会议纪要" --limit 5
+agentmail draft --to reviewer@example.invalid \
+  --subject "会议纪要" --body-file notes.txt</code></pre>
+        <a class="text-link" href="https://github.com/xwcv/AgentMail/blob/main/docs/agent-interface.md">命令与本地数据接口</a>
+      </div>
+      <figure class="approval-preview">
+        <img src="screenshots/zh/07-approval.png" alt="AgentMail 的待审批草稿，显示收件人、正文和附件" width="1280" height="800" loading="lazy">
+        <figcaption>草稿进入待审批队列</figcaption>
+      </figure>
+    </section>
+
+    <section class="install wrap" id="install">
+      <h2>开始使用</h2>
+      <ol>
+        <li><strong>下载安装包。</strong>在 Releases 选择 macOS Apple Silicon 或 Windows x64。也可以从源码运行。</li>
+        <li><strong>登录邮箱。</strong>输入地址。有预填配置的邮箱会自动补全服务器，其余邮箱可手动填写 IMAP 和 SMTP。</li>
+        <li><strong>查看同步。</strong>第一次同步会缓存各文件夹最近 200 封。点击底部状态可查看进度，较早的邮件可按文件夹补同步。</li>
+      </ol>
+      <a class="button primary" href="https://github.com/xwcv/AgentMail/releases/latest">打开 Releases</a>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>AgentMail · MIT</span>
+    <div>
+      <a href="https://github.com/xwcv/AgentMail/blob/main/CONTRIBUTING.md">参与贡献</a>
+      <a href="https://github.com/xwcv/AgentMail/blob/main/SECURITY.md">安全与隐私</a>
+    </div>
+  </footer>
+</body>
+</html>
