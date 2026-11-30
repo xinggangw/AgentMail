@@ -2620,7 +2620,7 @@ fn signed_updater(app: &tauri::AppHandle) -> Result<tauri_plugin_updater::Update
     use tauri_plugin_updater::UpdaterExt;
     if !updates_enabled() { return Err("此版本未启用签名更新".into()); }
     let endpoint = option_env!("AGENTMAIL_UPDATE_ENDPOINT")
-        .unwrap_or("https://github.com/xwcv/AgentMail/releases/latest/download/latest.json");
+        .unwrap_or("https://github.com/xinggangw/AgentMail/releases/latest/download/latest.json");
     let endpoint = url::Url::parse(endpoint).map_err(|e| e.to_string())?;
     if endpoint.scheme() != "https" { return Err("更新地址必须使用 HTTPS".into()); }
     app.updater_builder().pubkey(UPDATE_KEY.unwrap_or_default().trim())

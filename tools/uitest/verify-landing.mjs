@@ -19,7 +19,7 @@ try {
     assert.deepEqual(errors, []);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await page.getByRole("link", { name: "下载安装" }).getAttribute("href"),
-      "https://github.com/xwcv/AgentMail/releases/latest");
+      "https://xwcv.github.io/agentmail/");
     assert.equal(await page.getByRole("link", { name: "试用示例邮箱" }).getAttribute("href"), "demo/index.html");
     await page.getByRole("navigation").getByRole("link", {name:"安装",exact:true}).click();
     assert.ok(page.url().endsWith("#install"));

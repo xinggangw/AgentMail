@@ -7,7 +7,7 @@ if (!macArtifact || !windowsArtifact || !destination) {
 }
 
 const { version } = JSON.parse(await readFile(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"));
-const release = `https://github.com/xwcv/AgentMail/releases/download/v${version}`;
+const release = `https://github.com/xinggangw/AgentMail/releases/download/v${version}`;
 async function record(path, suffix) {
   if (!path.endsWith(suffix) || !(await stat(path)).isFile()) throw new Error(`Missing updater artifact: ${path}`);
   const signature = (await readFile(path + ".sig", "utf8")).trim();

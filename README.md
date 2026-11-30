@@ -4,13 +4,13 @@
 
 AgentMail 是一款 macOS 和 Windows 邮件客户端。同步过的邮件可以离线阅读、搜索，也可以用普通文件工具或命令行读取。AI 助手可以提交草稿，你在桌面应用里确认收件人、正文和附件后再发送。
 
-[English](README.en.md) · [下载安装](https://github.com/xwcv/AgentMail/releases/latest) · [产品主页](https://xwcv.github.io/AgentMail/) · [MIT 许可证](LICENSE)
+[English](README.en.md) · [下载安装](https://xwcv.github.io/agentmail/) · [MIT 许可证](LICENSE)
 
 ![AgentMail 收件箱和阅读区，使用示例邮件](docs/screenshots/zh/04-reader.png)
 
 ## 第一次使用
 
-1. 在 Releases 选择 Apple Silicon 的 macOS 安装包，或 Windows x64 的安装程序。也可以[从源码运行](CONTRIBUTING.md)。
+1. 在下载页选择 Apple Silicon 的 macOS 安装包，或 Windows x64 的安装程序。也可以[从源码运行](CONTRIBUTING.md)。
 2. 打开 AgentMail，输入邮箱地址。QQ、163、Gmail 和华中科技大学邮箱有预填配置，其他邮箱可手动填写 IMAP 和 SMTP。需要授权码的服务商请使用其应用专用密码。勾选「记住密码」后，凭据保存在系统钥匙串或凭据管理器。
 3. 首次每个文件夹同步近 200 封。点击底部的同步状态可查看进度或重试。需要查更早的邮件时，在对应文件夹使用「补同步」。
 
@@ -40,6 +40,6 @@ agentmail draft --to reviewer@example.invalid --subject "会议纪要" --body-fi
 
 ## 参与项目
 
-[示例邮箱](docs/demo/index.html) · [草稿审批示例](docs/agent-interface.md) · [搜索基准](docs/search-performance.md) · [构建与贡献指南](CONTRIBUTING.md) · [反馈问题](https://github.com/xwcv/AgentMail/issues/new/choose) · [发布检查表](docs/releasing.md) · [历史发布说明](docs/RELEASE_NOTES_v0.3.3.md)
+[示例邮箱](docs/demo/index.html) · [草稿审批示例](docs/agent-interface.md) · [搜索基准](docs/search-performance.md) · [构建与贡献指南](CONTRIBUTING.md) · [反馈问题](https://github.com/xinggangw/AgentMail/issues/new/choose) · [发布检查表](docs/releasing.md) · [历史发布说明](docs/RELEASE_NOTES_v0.3.3.md)
 
 界面截图使用虚构邮件。项目采用 [MIT 许可证](LICENSE)。

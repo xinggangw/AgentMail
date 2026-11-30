@@ -4,13 +4,13 @@
 
 AgentMail syncs IMAP mail to ordinary files on your computer. Read and search cached mail offline, use the CLI to work with it, and review AI-written drafts in the app before sending.
 
-[简体中文](README.md) · [Downloads](https://github.com/xwcv/AgentMail/releases/latest) · [MIT License](LICENSE)
+[简体中文](README.md) · [Downloads](https://xwcv.github.io/agentmail/) · [MIT License](LICENSE)
 
 ![AgentMail inbox and reader with synthetic messages](docs/screenshots/en/04-reader.png)
 
 ## Get started
 
-1. Choose the Apple Silicon macOS package or Windows x64 installer from Releases, or [build from source](CONTRIBUTING.md).
+1. Choose the Apple Silicon macOS package or Windows x64 installer from the downloads page, or [build from source](CONTRIBUTING.md).
 2. Enter your email address. Gmail, QQ Mail, NetEase and HUST have provider presets. Other providers can be configured manually using IMAP and SMTP. Use an app password if your provider requires one.
 3. The initial sync caches up to the latest 200 messages per folder. Click the sync status to see progress or retry. Use **Sync history** to add older mail from the selected folder.
 
@@ -32,6 +32,6 @@ The CLI works on local data. Drafts submitted this way wait for approval in the 
 
 Credentials are stored in the OS credential store when you choose to remember them. Cached mail is readable by programs running as the same OS user. Share only the mailbox data your tools need. External images in HTML mail are blocked by default.
 
-[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Release checklist](docs/releasing.md) · [Report an issue](https://github.com/xwcv/AgentMail/issues/new/choose)
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Release checklist](docs/releasing.md) · [Report an issue](https://github.com/xinggangw/AgentMail/issues/new/choose)
 
 [Interactive demo](docs/demo/index.html) · [OAuth configuration](docs/oauth.md) · [Search benchmark](docs/search-performance.md)
