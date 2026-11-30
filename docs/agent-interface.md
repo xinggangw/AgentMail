@@ -1,6 +1,6 @@
 # AgentMail 命令行与本地数据接口
 
-[返回项目首页](../README.md)
+[返回项目首页](../README.zh-CN.md)
 
 ## 命令行工具
 
