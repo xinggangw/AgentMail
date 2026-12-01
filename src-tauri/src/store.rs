@@ -79,6 +79,9 @@ pub fn row_snippet(body: &str) -> String {
 pub struct FolderSyncState {
     pub uidvalidity: u32,
     pub last_uid: u32,
+    /// 上次全量 FLAGS 刷新（覆盖整个本地索引）的 Unix 时间戳；0 表示从未做过
+    #[serde(default)]
+    pub flags_deep_synced_at: i64,
 }
 
 pub type SyncState = HashMap<String, FolderSyncState>;

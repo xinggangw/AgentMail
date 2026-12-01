@@ -2,7 +2,8 @@
 //
 // 接收：SELECT 比较 UIDVALIDITY（变化则清空本地文件夹存储并全量重同步），
 // UID FETCH <last_uid+1>:* 拉新（headers + BODYSTRUCTURE + 仅文本 MIME section），
-// 并刷新最近 ~200 封的 FLAGS。服务器的结构响应不可解析时，兼容模式逐封读取原始邮件。
+// 并刷新最近 ~200 封的 FLAGS；每 30 分钟再做一次覆盖整个本地索引的全量 FLAGS 刷新，
+// 让窗口外旧邮件在别处的已读/删除也能收敛。服务器的结构响应不可解析时，兼容模式逐封读取原始邮件。
 //
 // 发送：先写 outbox 落盘，再 SMTP；成功后追加 Sent 并写本地 sent 文件。
 // SMTP 成功与 Sent 追加之间崩溃时，重试会再次 SMTP 投递（at-least-once，
@@ -22,6 +23,8 @@ use serde::Serialize;
 const COMPATIBLE_INDEX_QUERY: &str = "(UID FLAGS)";
 const BACKFILL_COUNT: u32 = 200;
 const FLAG_REFRESH_WINDOW: u32 = 200;
+/// 每隔多久做一次全量 FLAGS 刷新：窗口外的旧邮件在别处已读/删除后，本地也能收敛
+const DEEP_FLAG_REFRESH_SECS: i64 = 30 * 60;
 const HEADER_QUERY: &str =
     "(UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES)] BODYSTRUCTURE)";
 
@@ -510,7 +513,8 @@ fn commit_folder(
     index.sort_unstable_by(|a, b| b.uid.cmp(&a.uid));
     // Index first: on a failed cursor write the next run may reread, but cannot skip data.
     store::write_index(dir, index).map_err(MailErr::new)?;
-    state.insert(folder.to_owned(), store::FolderSyncState { uidvalidity, last_uid });
+    let flags_deep_synced_at = state.get(folder).map_or(0, |c| c.flags_deep_synced_at);
+    state.insert(folder.to_owned(), store::FolderSyncState { uidvalidity, last_uid, flags_deep_synced_at });
     store::write_sync_state(root, state).map_err(MailErr::new)
 }
 
@@ -642,12 +646,33 @@ fn sync_folder<T: Read + Write>(
         else { collected.iter().map(|m| m.meta.subject.clone()).collect() };
 
     // ---- FLAGS 刷新（最近窗口），并剔除服务器已删除的本地条目 ----
+    // 窗口只覆盖最近 FLAG_REFRESH_WINDOW 封；窗口外的旧邮件若在别处已读/删除，
+    // 本地永远不会收敛。因此每 DEEP_FLAG_REFRESH_SECS 做一次覆盖整个索引的全量刷新。
     let mut index_changed = false;
+    let mut deep_refreshed = false;
     if max_uid > 0 {
-        let low = if max_uid > FLAG_REFRESH_WINDOW { max_uid - FLAG_REFRESH_WINDOW } else { 1 };
-        let fetches = session
-            .uid_fetch(format!("{}:*", low), "(UID FLAGS)")
-            .map_err(|e| MailErr::from(e).at_stage("刷新邮件标记"))?;
+        let now = chrono::Local::now().timestamp();
+        let deep_due = sync_state.get(folder_raw)
+            .is_none_or(|c| now - c.flags_deep_synced_at >= DEEP_FLAG_REFRESH_SECS);
+        let window_low = if max_uid > FLAG_REFRESH_WINDOW { max_uid - FLAG_REFRESH_WINDOW } else { 1 };
+        let low = if deep_due { 1 } else { window_low };
+        let fetches = match session.uid_fetch(format!("{}:*", low), "(UID FLAGS)") {
+            Ok(f) => {
+                deep_refreshed = deep_due;
+                f
+            }
+            // 全量刷新失败时退回窗口刷新，避免大文件夹的一次抖动拖垮整个同步；
+            // 不记录完成时间，下个周期重试全量刷新
+            Err(e) if deep_due => {
+                log::log("sync", &format!("folder={} event=deep_flags_fallback msg={}", folder_raw, MailErr::from(e).msg));
+                session.uid_fetch(format!("{}:*", window_low), "(UID FLAGS)")
+                    .map_err(|e| MailErr::from(e).at_stage("刷新邮件标记"))?
+            }
+            Err(e) => return Err(MailErr::from(e).at_stage("刷新邮件标记")),
+        };
+        if deep_refreshed {
+            sync_state.entry(folder_raw.to_owned()).or_default().flags_deep_synced_at = now;
+        }
         let mut present: HashSet<u32> = HashSet::new();
         let mut flags_map: HashMap<u32, (bool, bool)> = HashMap::new();
         for f in fetches.iter() {
@@ -714,7 +739,7 @@ fn sync_folder<T: Read + Write>(
     let cursor_changed = sync_state.get(folder_raw).is_none_or(|cursor|
         cursor.uidvalidity != uidvalidity || cursor.last_uid != max_uid);
     // Preserve index.json's timestamp when polling finds no changes so search can reuse its cache.
-    if cursor_changed || index_changed || !dir.join("index.json").is_file() {
+    if cursor_changed || index_changed || deep_refreshed || !dir.join("index.json").is_file() {
         commit_folder(root, &dir, folder_raw, uidvalidity, max_uid, &mut index, &mut sync_state)?;
     }
     cleanup_replaced(&index, &mut previous_files);
@@ -1263,7 +1288,7 @@ mod tests {
     fn invalid_bodystructure_falls_back_to_read_only_mime_fetch() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
-        let state = HashMap::from([("INBOX".into(), store::FolderSyncState { uidvalidity: 1, last_uid: 40 })]);
+        let state = HashMap::from([("INBOX".into(), store::FolderSyncState { uidvalidity: 1, last_uid: 40, flags_deep_synced_at: i64::MAX })]);
         store::write_sync_state(root, &state).unwrap();
 
         let (mut structured, commands) = inbox_session("* 1 FETCH (UID 41 BODYSTRUCTURE (invalid))\r\na3 OK finished\r\n");
@@ -1307,7 +1332,7 @@ mod tests {
     fn compatible_fetch_failure_keeps_the_saved_watermark() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
-        let state = HashMap::from([("INBOX".into(), store::FolderSyncState { uidvalidity: 1, last_uid: 40 })]);
+        let state = HashMap::from([("INBOX".into(), store::FolderSyncState { uidvalidity: 1, last_uid: 40, flags_deep_synced_at: i64::MAX })]);
         store::write_sync_state(root, &state).unwrap();
         let (mut original, _) = inbox_session("* 1 FETCH (UID 41 BODYSTRUCTURE (invalid))\r\na3 OK finished\r\n");
         let (replacement, _) = inbox_session("* 1 FETCH (UID 41 FLAGS ())\r\na3 OK index\r\na4 NO read failed\r\n");
@@ -1319,7 +1344,7 @@ mod tests {
     fn interrupted_inbox_resumes_after_the_first_durable_message() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
-        let state = HashMap::from([("INBOX".into(), store::FolderSyncState { uidvalidity: 1, last_uid: 40 })]);
+        let state = HashMap::from([("INBOX".into(), store::FolderSyncState { uidvalidity: 1, last_uid: 40, flags_deep_synced_at: i64::MAX })]);
         store::write_sync_state(root, &state).unwrap();
         let body = "From: Tester <tester@example.invalid>\r\nSubject: Fixture\r\n\r\nBody\r\n";
         let message = |uid| format!("* 1 FETCH (UID {uid} FLAGS () BODY[] {{{}}}\r\n{body})\r\na4 OK message\r\n", body.len());

@@ -440,6 +440,9 @@ body{
 .toast.error{border-color:var(--error);color:var(--error)}
 .toast.warn{border-color:var(--warning);color:var(--warning)}
 .toast .toast-act{color:var(--primary);cursor:pointer;text-decoration:underline;margin-left:10px;pointer-events:auto}
+/* toast 隐藏（opacity:0）时动作按钮仍占位且 pointer-events:auto 会绕过父级
+   的 pointer-events:none，导致右下角 Send 等按钮被隐形拦截 —— 隐藏时禁用 */
+.toast:not(.show) .toast-act{pointer-events:none}
 
 /* ---------- overlay & modal ---------- */
 .overlay{
@@ -3137,6 +3140,14 @@ function switchFolder(name){
   $("lfName").textContent = fi ? folderDisplay(fi) : name;
   renderStatus();
   loadMessages(false);
+  // 垃圾邮件文件夹：进入即全部标为已读，不给用户未读压力
+  var sfi = curFolderInfo();
+  if(sfi && sfi.kind === "spam" && sfi.unread > 0){
+    sfi.unread = 0;
+    renderSidebar();
+    renderStatus();
+    invoke("mark_all_read", {folder: name}).then(reloadFolders).catch(function(){});
+  }
 }
 
 /* ========== 发件箱（待发送队列） ========== */

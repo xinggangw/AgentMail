@@ -264,7 +264,7 @@ mod tests {
         std::fs::write(old.join("index.json"), b"[]").unwrap();
         let mut state = crate::store::SyncState::new();
         for name in names {
-            state.insert(name.into(), crate::store::FolderSyncState { uidvalidity: 2, last_uid: 42 });
+            state.insert(name.into(), crate::store::FolderSyncState { uidvalidity: 2, last_uid: 42, flags_deep_synced_at: 0 });
         }
         crate::store::write_sync_state(root, &state).unwrap();
         let next = names.map(|name| FolderRecord {
